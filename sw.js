@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "meu-preparatorio-";
-const CACHE_NAME = "meu-preparatorio-shell-v10";
+const CACHE_NAME = "meu-preparatorio-shell-v11";
 const APP_SHELL = ["./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
