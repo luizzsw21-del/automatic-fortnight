@@ -77,7 +77,7 @@ async function handle(req, res) {
   const origin = corsOrigin(req);
   if (req.method === "OPTIONS") return send(res, 204, {}, origin);
   const url = new URL(req.url, "http://localhost");
-  if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, service: "meu-preparatorio-tutor", model: MODEL }, origin);
+  if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, service: "meu-preparatorio-tutor", model: MODEL, aiConfigured: Boolean(API_KEY) }, origin);
   if (req.method !== "POST" || !["/api/tutor", "/api/materials", "/api/lesson", "/api/study-plan"].includes(url.pathname))
     return send(res, 404, { error: "Rota não encontrada." }, origin);
   if (!origin) return send(res, 403, { error: "Origem não autorizada." }, "");
