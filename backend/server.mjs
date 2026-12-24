@@ -62,7 +62,7 @@ async function searchWeb(query, course) {
     method: "POST",
     headers: { "Authorization": "Bearer " + TAVILY_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
-      query: clean(query, 900) + " " + course + " Brasil fontes confiáveis",
+      query: clean(query, 900) + " " + course + " Brasil material didático questões explicação fontes confiáveis",
       search_depth: "basic",
       topic: "general",
       max_results: 6,
@@ -143,7 +143,7 @@ async function handle(req, res) {
         ? '{"items":[{"subject":"disciplina","topic":"assunto","text":"enunciado","options":["A","B","C","D"],"answer":"A","explanation":"justificativa"}]}'
         : '{"items":[{"front":"pergunta curta","back":"resposta explicada","subject":"disciplina"}]}';
       content = await askModel([
-        { role: "system", content: systemBase + "\nCrie de 3 a 5 " + kind + " originais, em nível progressivo, com base nas fontes quando fornecidas e em conhecimento educacional consolidado quando o tema for geral. Não crie questões de legislação ou edital com detalhes não confirmados. Questões: exatamente quatro alternativas, uma correta, gabarito A-D e explicação. Não invente fatos ausentes. Marque mentalmente como rascunho para revisão humana. Retorne somente JSON válido no formato: " + schema },
+        { role: "system", content: systemBase + "\nCrie de 5 a 10 " + kind + " originais, em nível progressivo, usando e variando os temas das questões internas relacionadas quando fornecidas, sem copiar enunciados. Combine a biblioteca interna com os resultados da pesquisa externa; se não houver fontes internas, use fontes externas disponíveis e conhecimento educacional consolidado quando o tema for geral. Não crie questões de legislação ou edital com detalhes não confirmados. Questões: exatamente quatro alternativas, uma correta, gabarito A-D e explicação. Não invente fatos ausentes. Marque mentalmente como rascunho para revisão humana. Retorne somente JSON válido no formato: " + schema },
         { role: "user", content: "Curso: " + course + "\nAssunto: " + topic + "\nFONTES INTERNAS E DA INTERNET:\n" + combinedSources }
       ], true);
       const parsed = JSON.parse(content);
@@ -152,7 +152,7 @@ async function handle(req, res) {
     }
     if (url.pathname === "/api/lesson") {
       content = await askModel([
-        { role: "system", content: systemBase + "\nProduza uma aula didática completa e original. Use conhecimento educacional geral quando não houver fontes; para leis e editais, não extrapole as fontes verificáveis. Estruture com objetivos, introdução, explicação por tópicos, exemplos, resumo e 5 perguntas de revisão. Retorne JSON no formato {title,subject,objectives:[...],sections:[{heading,content}],examples:[...],summary,reviewQuestions:[...]}. Se a fonte não trouxer informação suficiente, explicite as lacunas." },
+        { role: "system", content: systemBase + "\nProduza uma aula didática completa e original. Integre os documentos, aulas, questões e flashcards internos fornecidos com resultados da pesquisa externa. Use conhecimento educacional geral quando não houver fontes; para leis e editais, não extrapole as fontes verificáveis. Estruture com objetivos, introdução, explicação por tópicos, exemplos, resumo e 5 perguntas de revisão. Retorne JSON no formato {title,subject,objectives:[...],sections:[{heading,content}],examples:[...],summary,reviewQuestions:[...]}. Se a fonte não trouxer informação suficiente, explicite as lacunas." },
         { role: "user", content: "Curso: " + course + "\nAula sobre: " + topic + "\nFONTES:\n" + combinedSources }
       ], true);
       const parsed = JSON.parse(content);
