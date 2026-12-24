@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 const port = 18787;
 const origin = "https://luizzsw21-del.github.io";
-const child = spawn(process.execPath, ["server.mjs"], {
+const child = spawn("node", ["server.mjs"], {
   cwd: new URL("../backend/", import.meta.url),
   env: { ...process.env, PORT: String(port), OPENAI_API_KEY: "", ALLOWED_ORIGINS: origin },
   stdio: "ignore"
