@@ -153,14 +153,14 @@ async function handle(req, res) {
     if (url.pathname === "/api/lesson") {
       content = await askModel([
         { role: "system", content: systemBase + "\nProduza uma aula didática completa e original. Use conhecimento educacional geral quando não houver fontes; para leis e editais, não extrapole as fontes verificáveis. Estruture com objetivos, introdução, explicação por tópicos, exemplos, resumo e 5 perguntas de revisão. Retorne JSON no formato {title,subject,objectives:[...],sections:[{heading,content}],examples:[...],summary,reviewQuestions:[...]}. Se a fonte não trouxer informação suficiente, explicite as lacunas." },
-        { role: "user", content: "Curso: " + course + "\nAula sobre: " + topic + "\nFONTES:\n" + sources }
+        { role: "user", content: "Curso: " + course + "\nAula sobre: " + topic + "\nFONTES:\n" + combinedSources }
       ], true);
       const parsed = JSON.parse(content);
-      return send(res, 200, { ...parsed, course, draft: true, requiresReview: true }, origin);
+      return send(res, 200, { ...parsed, course, draft: true, requiresReview: true, sources: web.results.map(({title,url}) => ({title,url})) }, origin);
     }
     content = await askModel([
       { role: "system", content: systemBase + "\nMonte um plano de estudo realista para o assunto solicitado, mesmo sem material cadastrado, com pausas e revisão, sem prometer resultados. Retorne JSON {title,days:[{day,focus,tasks:[...]}],notes}." },
-      { role: "user", content: "Curso: " + course + "\nObjetivo/assunto: " + topic + "\nFONTES:\n" + sources }
+      { role: "user", content: "Curso: " + course + "\nObjetivo/assunto: " + topic + "\nFONTES:\n" + combinedSources }
     ], true);
     return send(res, 200, { ...JSON.parse(content), course, draft: true, requiresReview: true }, origin);
   } catch (error) {
