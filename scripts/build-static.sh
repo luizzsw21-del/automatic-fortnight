@@ -5,6 +5,7 @@ set -eu
 # Não copia backups, testes, documentação ou arquivos internos do repositório.
 rm -rf dist
 mkdir -p dist
+python3 scripts/check-app.py
 cp index.html manifest.webmanifest icon.svg sw.js dist/
 cat > dist/_headers <<'HEADERS'
 /*
