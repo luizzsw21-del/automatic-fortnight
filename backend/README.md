@@ -18,6 +18,20 @@ Requer Node.js 20 ou superior e um provedor compatível com a API Chat Completio
 5. Inicie com `npm start` e teste `/health`.
 6. Copie a URL HTTPS do serviço para Administração > Conexão do tutor IA no site e use “Testar conexão”.
 
+## Publicação guiada no Render
+
+O repositório inclui `render.yaml` para preparar o serviço Node no Render:
+1. Entre no Render usando a conta GitHub autorizada pelo responsável pela conta, se necessário.
+2. Escolha criar um **Blueprint** e conecte este repositório.
+3. Confira o serviço `meu-preparatorio-tutor` detectado pelo arquivo `render.yaml`.
+4. Quando o painel solicitar `OPENAI_API_KEY`, insira a chave diretamente no campo secreto do Render. Nunca a coloque no GitHub, no site ou nesta conversa.
+5. Aguarde a publicação e copie a URL HTTPS atribuída ao serviço.
+6. No site, abra Administração > Conexão do tutor IA, cole a URL, salve e teste.
+
+O plano gratuito do provedor de hospedagem pode suspender o serviço após inatividade e ter limites de uso. A API do modelo de IA é um serviço separado e pode exigir cobrança ou ter cotas próprias. Verifique os termos e custos antes de ativar. Não há cobrança automática criada por este repositório.
+
+O endpoint `/health` informa `aiConfigured: true/false`, sem revelar a chave. Se retornar `false`, o servidor está acessível, mas ainda não consegue gerar respostas.
+
 ## Segurança e limites
 - Limite de corpo, validação básica, CORS por origem e limitação simples por IP.
 - Chave de IA somente em variável de ambiente do servidor.
