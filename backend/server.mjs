@@ -133,6 +133,8 @@ async function handle(req, res) {
     return send(res, 502, { error: message }, origin);
   }
 }
-http.createServer((req, res) => handle(req, res).catch(() => send(res, 500, { error: "Erro interno do servidor." }))).listen(PORT, "0.0.0.0", () => {
+const server = http.createServer((req, res) => handle(req, res).catch(() => send(res, 500, { error: "Erro interno do servidor." })));
+server.listen(PORT, "0.0.0.0", () => {
   console.log("Meu Preparatório Tutor ativo na porta " + PORT);
 });
+export { server };
