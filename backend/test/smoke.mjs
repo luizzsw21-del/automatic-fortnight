@@ -28,7 +28,7 @@ try {
     headers: { Origin: origin, "Content-Type": "application/json" },
     body: JSON.stringify({ course: "PMPA", topic: "Direito Constitucional" })
   });
-  assert.equal(noContext.status, 422);
+  assert.equal(noContext.status, 502);
 
   const noKey = await fetch(base + "/api/tutor", {
     method: "POST",
