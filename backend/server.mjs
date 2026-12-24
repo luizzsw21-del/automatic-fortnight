@@ -118,7 +118,13 @@ async function handle(req, res) {
     const course = validCourse(body.course);
     const topic = clean(body.topic || body.message, 1200).trim();
     if (!topic) return send(res, 400, { error: "Informe uma pergunta ou assunto." }, origin);
-    const sources = contextText(body.context);\n    let web = { results: [], configured: false };\n    if (TAVILY_API_KEY) { try { web = await searchWeb(topic, course); } catch (searchError) { web = { results: [], configured: true, error: clean(searchError.message, 300) }; } }\n    const combinedSources = [sources, webContext(web.results)].filter(Boolean).join("\\n\\n");
+    const sources = contextText(body.context);
+    let web = { results: [], configured: false };
+    if (TAVILY_API_KEY) {
+      try { web = await searchWeb(topic, course); }
+      catch (searchError) { web = { results: [], configured: true, error: clean(searchError.message, 300) }; }
+    }
+    const combinedSources = [sources, webContext(web.results)].filter(Boolean).join("\n\n");
     let content;
     if (url.pathname === "/api/tutor") {
       const history = Array.isArray(body.history) ? body.history.slice(-8).map(m => ({
@@ -131,8 +137,6 @@ async function handle(req, res) {
       ]);
       return send(res, 200, { answer: content, course, mode: "ai", sources: web.results.map(({title,url}) => ({title,url})), webSearchUsed: web.results.length > 0, webSearchConfigured: web.configured, webSearchError: web.error || null }, origin);
     }
-    if (!Array.isArray(body.context) || !body.context.length || sources.includes("Nenhuma fonte foi fornecida"))
-      return send(res, 422, { error: "Cadastre e selecione material de referência antes de gerar conteúdo." }, origin);
     if (url.pathname === "/api/materials") {
       const kind = body.kind === "flashcards" ? "flashcards" : "questions";
       const schema = kind === "questions"
@@ -140,7 +144,7 @@ async function handle(req, res) {
         : '{"items":[{"front":"pergunta curta","back":"resposta explicada","subject":"disciplina"}]}';
       content = await askModel([
         { role: "system", content: systemBase + "\nCrie de 3 a 5 " + kind + " originais, em nível progressivo, com base nas fontes quando fornecidas e em conhecimento educacional consolidado quando o tema for geral. Não crie questões de legislação ou edital com detalhes não confirmados. Questões: exatamente quatro alternativas, uma correta, gabarito A-D e explicação. Não invente fatos ausentes. Marque mentalmente como rascunho para revisão humana. Retorne somente JSON válido no formato: " + schema },
-        { role: "user", content: "Curso: " + course + "\nAssunto: " + topic + "\nFONTES:\n" + sources }
+        { role: "user", content: "Curso: " + course + "\nAssunto: " + topic + "\nFONTES INTERNAS E DA INTERNET:\n" + combinedSources }
       ], true);
       const parsed = JSON.parse(content);
       if (!Array.isArray(parsed.items)) throw new Error("Formato de materiais inválido.");
