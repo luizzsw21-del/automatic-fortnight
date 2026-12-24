@@ -26,6 +26,8 @@ jobs:
           node-version: '20'
       - name: Validate tutor backend syntax
         run: node --check backend/server.mjs
+      - name: Test tutor backend without API key
+        run: npm --prefix backend test
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Build static site
