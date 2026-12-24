@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Meu Preparatório",
+  "short_name": "Meu Prep",
+  "description": "Plataforma de organização dos estudos para PMPA, PMTO e PMSP.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f6fb",
+  "theme_color": "#14243a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "prefer_related_applications": false,
+  "categories": [
+    "education",
+    "productivity"
+  ]
+}
