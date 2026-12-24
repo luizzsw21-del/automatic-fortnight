@@ -5,9 +5,10 @@ Este serviço fornece a API segura usada pelo site. A chave do provedor fica som
 ## Recursos
 - `GET /health`: verificação de disponibilidade.
 - `POST /api/tutor`: conversa com a IA usando biblioteca interna e pesquisa externa opcional.
-- Pesquisa web via Tavily: até 6 resultados por pergunta, com links exibidos no chat; a cobertura depende do índice público do buscador e não inclui toda a internet.
+- Pesquisa web via Tavily: até 8 resultados por solicitação, com links exibidos nos materiais; a cobertura depende do índice público do buscador e não inclui toda a internet.
 - `POST /api/materials`: rascunhos de questões ou flashcards.
 - `POST /api/lesson`: geração de aula estruturada.
+- `POST /api/summary`: geração de resumo abrangente com tópicos, exemplos, pontos-chave e questões de revisão.
 - `POST /api/study-plan`: plano de estudo em formato estruturado.
 
 ## Configuração
@@ -52,4 +53,4 @@ Acesse `http://localhost:8787/health`. Para desenvolvimento local, configure `AL
 
 ### Tutor pedagógico, resumos e questões por banca
 
-O tutor responde a pedidos de assunto (por exemplo, Morfologia) como aulas progressivas e completas. A rota `POST /api/summary` cria resumos estruturados e abrangentes. O gerador de questões pesquisa edital e provas públicas para identificar a banca e o formato do concurso selecionado, sem presumir que concursos diferentes usam a mesma organizadora. As questões são inéditas, inspiradas no padrão geral de cobrança, sem copiar enunciados protegidos. Se a banca ou o formato não puderem ser confirmados por fontes, o material deve informar essa limitação. O gerador de flashcards amplia a cobertura conceitual e preserva links de fontes externas quando disponíveis.
+O tutor responde a pedidos de assunto (por exemplo, Morfologia) como aulas progressivas e completas. A rota `POST /api/summary` cria resumos estruturados e abrangentes. O gerador de questões e os demais materiais preservam links das fontes consultadas quando disponíveis. O site guarda aulas, questões, flashcards e resumos no armazenamento local do navegador; exporte backups regularmente e use o mesmo aparelho/navegador para manter os dados. O gerador de questões pesquisa edital e provas públicas para identificar a banca e o formato do concurso selecionado, sem presumir que concursos diferentes usam a mesma organizadora. As questões são inéditas, inspiradas no padrão geral de cobrança, sem copiar enunciados protegidos. Se a banca ou o formato não puderem ser confirmados por fontes, o material deve informar essa limitação. O gerador de flashcards amplia a cobertura conceitual e preserva links de fontes externas quando disponíveis.
