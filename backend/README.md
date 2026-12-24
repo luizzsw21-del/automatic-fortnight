@@ -48,3 +48,8 @@ O endpoint `/health` informa `aiConfigured` e `webSearchConfigured` como true/fa
 npm start
 ```
 Acesse `http://localhost:8787/health`. Para desenvolvimento local, configure `ALLOWED_ORIGINS` incluindo a origem local do site.
+
+
+### Tutor pedagógico, resumos e questões por banca
+
+O tutor responde a pedidos de assunto (por exemplo, Morfologia) como aulas progressivas e completas. A rota `POST /api/summary` cria resumos estruturados e abrangentes. O gerador de questões pesquisa edital e provas públicas para identificar a banca e o formato do concurso selecionado, sem presumir que concursos diferentes usam a mesma organizadora. As questões são inéditas, inspiradas no padrão geral de cobrança, sem copiar enunciados protegidos. Se a banca ou o formato não puderem ser confirmados por fontes, o material deve informar essa limitação. O gerador de flashcards amplia a cobertura conceitual e preserva links de fontes externas quando disponíveis.
