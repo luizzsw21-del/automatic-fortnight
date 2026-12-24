@@ -10,7 +10,7 @@ O site é publicado pelo GitHub Pages a partir da branch `main`. Cada atualizaç
 
 - Painel inicial e navegação por trilha.
 - Organização de disciplinas e aulas.
-- Biblioteca de legislação com cadastro de fontes e histórico.
+- Biblioteca de legislação com cadastro de fontes e histórico; catálogo inicial inclui referências oficiais nacionais e estaduais para PMPA, PMTO e PMSP, com alertas explícitos quando a consolidação precisa ser conferida.
 - Banco inicial ampliado com 28 questões autorais de prática, filtros, simulados e caderno de erros. As questões autorais são identificadas na interface e não são apresentadas como questões oficiais.
 - Flashcards e planejamento de estudos.
 - Painel de desempenho e área administrativa.
@@ -25,7 +25,7 @@ O site é publicado pelo GitHub Pages a partir da branch `main`. Cada atualizaç
 - O tutor depende de um backend de IA configurado pelo administrador. Sem esse serviço, a aplicação utiliza apenas o modo local disponível.
 - As 28 questões iniciais são autorais e servem para prática geral. Elas não substituem um banco amplo, revisado e alinhado ao edital vigente; confira sempre o conteúdo programático e as fontes oficiais.
 - As trilhas e referências de edital precisam ser conferidas novamente quando houver publicação ou retificação oficial. A presença de uma disciplina não significa que ela esteja confirmada para todo edital futuro.
-- O catálogo de legislação deve ser preenchido e conferido com base no edital específico antes de ser tratado como conteúdo obrigatório.
+- O catálogo inicial é uma lista de fontes para conferência, não uma afirmação de que todas as normas serão cobradas. A Lei nº 616/1974 de SP está marcada como atualização pendente porque a página localizada apresenta atualização antiga; não usar como texto consolidado. Para cada concurso, conferir o edital e a redação vigente nas fontes oficiais.
 
 ## Desenvolvimento e validação
 
