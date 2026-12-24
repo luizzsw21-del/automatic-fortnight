@@ -18,3 +18,5 @@ services:
         value: https://luizzsw21-del.github.io
       - key: OPENAI_API_KEY
         sync: false
+      - key: TAVILY_API_KEY
+        sync: false
