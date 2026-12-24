@@ -11,7 +11,7 @@ O site é publicado pelo GitHub Pages a partir da branch `main`. Cada atualizaç
 - Painel inicial e navegação por trilha.
 - Organização de disciplinas e aulas.
 - Biblioteca de legislação com cadastro de fontes e histórico.
-- Banco de questões, prática, simulados e caderno de erros.
+- Banco inicial ampliado com 28 questões autorais de prática, filtros, simulados e caderno de erros. As questões autorais são identificadas na interface e não são apresentadas como questões oficiais.
 - Flashcards e planejamento de estudos.
 - Painel de desempenho e área administrativa.
 - Interface do tutor com integração preparada para um backend externo.
@@ -23,7 +23,7 @@ O site é publicado pelo GitHub Pages a partir da branch `main`. Cada atualizaç
 - Os dados são armazenados no navegador do aparelho. Limpar os dados do navegador pode apagá-los; exporte backups regularmente.
 - Ainda não há contas de usuário, banco de dados remoto nem sincronização automática entre aparelhos.
 - O tutor depende de um backend de IA configurado pelo administrador. Sem esse serviço, a aplicação utiliza apenas o modo local disponível.
-- As questões iniciais são autorais e servem para demonstrar o funcionamento. Elas não substituem um banco amplo, revisado e alinhado ao edital vigente.
+- As 28 questões iniciais são autorais e servem para prática geral. Elas não substituem um banco amplo, revisado e alinhado ao edital vigente; confira sempre o conteúdo programático e as fontes oficiais.
 - As trilhas e referências de edital precisam ser conferidas novamente quando houver publicação ou retificação oficial. A presença de uma disciplina não significa que ela esteja confirmada para todo edital futuro.
 - O catálogo de legislação deve ser preenchido e conferido com base no edital específico antes de ser tratado como conteúdo obrigatório.
 
