@@ -1,25 +1,17 @@
-import { spawn } from "node:child_process";
-import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
+import { once } from "node:events";
 
-const port = 18787;
-const origin = "https://luizzsw21-del.github.io";
-const child = spawn("node", ["server.mjs"], {
-  cwd: new URL("../backend/", import.meta.url),
-  env: { ...process.env, PORT: String(port), OPENAI_API_KEY: "", ALLOWED_ORIGINS: origin },
-  stdio: "ignore"
-});
-const base = `http://127.0.0.1:${port}`;
-
-async function waitForServer() {
-  for (let i = 0; i < 40; i++) {
-    try { return await fetch(base + "/health"); } catch { await delay(150); }
-  }
-  throw new Error("Servidor não iniciou no tempo esperado.");
-}
+process.env.PORT = "0";
+process.env.OPENAI_API_KEY = "";
+process.env.ALLOWED_ORIGINS = "https://luizzsw21-del.github.io";
+const { server } = await import("../server.mjs");
+await once(server, "listening");
+const address = server.address();
+const base = `http://127.0.0.1:${address.port}`;
+const origin = process.env.ALLOWED_ORIGINS;
 
 try {
-  const health = await waitForServer();
+  const health = await fetch(base + "/health");
   assert.equal(health.status, 200);
   const status = await health.json();
   assert.equal(status.ok, true);
@@ -49,5 +41,5 @@ try {
 
   console.log("OK: health, CORS, validação de contexto e ausência segura de chave.");
 } finally {
-  child.kill("SIGTERM");
+  await new Promise(resolve => server.close(resolve));
 }
