@@ -30,6 +30,12 @@ try {
   });
   assert.equal(noContext.status, 502);
 
+  const noSummaryKey = await fetch(base + "/api/summary", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify({ course: "PMPA", topic: "Morfologia" }) });
+  assert.equal(noSummaryKey.status, 502);
+
+  const noMaterialsKey = await fetch(base + "/api/materials", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify({ course: "PMPA", topic: "Português — Morfologia", kind: "questions" }) });
+  assert.equal(noMaterialsKey.status, 502);
+
   const noKey = await fetch(base + "/api/tutor", {
     method: "POST",
     headers: { Origin: origin, "Content-Type": "application/json" },
@@ -39,7 +45,7 @@ try {
   const error = await noKey.json();
   assert.match(error.error, /OPENAI_API_KEY/);
 
-  console.log("OK: health, CORS, validação de contexto e ausência segura de chave.");
+  console.log("OK: health, CORS, tutor, aula, resumo, questões e ausência segura de chave.");
 } finally {
   await new Promise(resolve => server.close(resolve));
 }
