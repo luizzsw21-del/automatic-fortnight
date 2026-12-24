@@ -4,7 +4,8 @@ Este serviço fornece a API segura usada pelo site. A chave do provedor fica som
 
 ## Recursos
 - `GET /health`: verificação de disponibilidade.
-- `POST /api/tutor`: conversa contextual com o tutor.
+- `POST /api/tutor`: conversa com a IA usando biblioteca interna e pesquisa externa opcional.
+- Pesquisa web via Tavily: até 6 resultados por pergunta, com links exibidos no chat; a cobertura depende do índice público do buscador e não inclui toda a internet.
 - `POST /api/materials`: rascunhos de questões ou flashcards.
 - `POST /api/lesson`: geração de aula estruturada.
 - `POST /api/study-plan`: plano de estudo em formato estruturado.
@@ -15,8 +16,10 @@ Requer Node.js 20 ou superior e um provedor compatível com a API Chat Completio
 2. Configure as variáveis do arquivo `.env.example` no painel de segredos do serviço. Não envie chaves pelo chat nem faça commit delas.
 3. Defina `ALLOWED_ORIGINS` com o endereço HTTPS exato do site publicado.
 4. Configure `OPENAI_API_KEY`, `OPENAI_MODEL` e, se necessário, `OPENAI_BASE_URL`.
-5. Inicie com `npm start` e teste `/health`.
-6. Copie a URL HTTPS do serviço para Administração > Conexão do tutor IA no site e use “Testar conexão”.
+5. Para pesquisa na internet, configure também `TAVILY_API_KEY` como segredo no serviço de hospedagem. Sem essa chave, o tutor continua usando a biblioteca interna e o conhecimento geral do modelo, mas não faz busca ao vivo.
+6. O endpoint `/health` informa `webSearchConfigured: true/false`, sem revelar a chave.
+7. Inicie com `npm start` e teste `/health`.
+8. Copie a URL HTTPS do serviço para Administração > Conexão do tutor IA no site e use “Testar conexão”.
 
 ## Publicação guiada no Render
 
@@ -24,13 +27,13 @@ O repositório inclui `render.yaml` para preparar o serviço Node no Render:
 1. Entre no Render usando a conta GitHub autorizada pelo responsável pela conta, se necessário.
 2. Escolha criar um **Blueprint** e conecte este repositório.
 3. Confira o serviço `meu-preparatorio-tutor` detectado pelo arquivo `render.yaml`.
-4. Quando o painel solicitar `OPENAI_API_KEY`, insira a chave diretamente no campo secreto do Render. Nunca a coloque no GitHub, no site ou nesta conversa.
+4. Configure `OPENAI_API_KEY` e `TAVILY_API_KEY` diretamente nos campos secretos do Render. Nunca coloque as chaves no GitHub, no site ou nesta conversa.
 5. Aguarde a publicação e copie a URL HTTPS atribuída ao serviço.
 6. No site, abra Administração > Conexão do tutor IA, cole a URL, salve e teste.
 
 O plano gratuito do provedor de hospedagem pode suspender o serviço após inatividade e ter limites de uso. A API do modelo de IA é um serviço separado e pode exigir cobrança ou ter cotas próprias. Verifique os termos e custos antes de ativar. Não há cobrança automática criada por este repositório.
 
-O endpoint `/health` informa `aiConfigured: true/false`, sem revelar a chave. Se retornar `false`, o servidor está acessível, mas ainda não consegue gerar respostas.
+O endpoint `/health` informa `aiConfigured` e `webSearchConfigured` como true/false, sem revelar segredos. A geração depende de OPENAI_API_KEY; a pesquisa ao vivo depende de TAVILY_API_KEY.
 
 ## Segurança e limites
 - Limite de corpo, validação básica, CORS por origem e limitação simples por IP.
