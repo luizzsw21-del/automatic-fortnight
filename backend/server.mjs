@@ -2,6 +2,7 @@ import http from "node:http";
 
 const PORT = Number(process.env.PORT || 8787);
 const API_KEY = process.env.OPENAI_API_KEY || "";
+const TAVILY_API_KEY = process.env.TAVILY_API_KEY || "";
 const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
 const BASE_URL = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
@@ -55,6 +56,36 @@ function contextText(context) {
     "FONTE " + (i + 1) + ": " + clean(item.name, 300) + " (" + clean(item.number, 100) + ")\nSituação: " + clean(item.status, 100) + "\nTrecho: " + clean(item.text, 6500) + "\nURL: " + clean(item.url, 500)
   ).join("\n\n").slice(0, 42000);
 }
+async function searchWeb(query, course) {
+  if (!TAVILY_API_KEY) return { results: [], configured: false };
+  const response = await fetch("https://api.tavily.com/search", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + TAVILY_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query: clean(query, 900) + " " + course + " Brasil fontes confiáveis",
+      search_depth: "basic",
+      topic: "general",
+      max_results: 6,
+      include_answer: false,
+      include_raw_content: "markdown",
+      include_images: false,
+      country: "Brazil"
+    }),
+    signal: AbortSignal.timeout(18000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(clean(data.detail || data.message || "Falha na pesquisa externa.", 400));
+  const results = (Array.isArray(data.results) ? data.results : []).slice(0, 6).map(item => ({
+    title: clean(item.title, 250),
+    url: clean(item.url, 700),
+    content: clean(item.raw_content || item.content || "", 6500),
+    score: Number(item.score || 0)
+  })).filter(item => /^https:\/\//i.test(item.url) && item.content);
+  return { results, configured: true };
+}
+function webContext(results) {
+  return results.map((item, i) => "PESQUISA NA INTERNET " + (i + 1) + ": " + item.title + "\nURL: " + item.url + "\nConteúdo extraído: " + item.content).join("\n\n").slice(0, 36000);
+}
 async function askModel(messages, json = false) {
   if (!API_KEY) throw new Error("Backend sem OPENAI_API_KEY configurada. A chave deve existir apenas nas variáveis secretas do servidor.");
   const response = await fetch(BASE_URL + "/chat/completions", {
@@ -77,7 +108,7 @@ async function handle(req, res) {
   const origin = corsOrigin(req);
   if (req.method === "OPTIONS") return send(res, 204, {}, origin);
   const url = new URL(req.url, "http://localhost");
-  if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, service: "meu-preparatorio-tutor", model: MODEL, aiConfigured: Boolean(API_KEY) }, origin);
+  if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, service: "meu-preparatorio-tutor", model: MODEL, aiConfigured: Boolean(API_KEY), webSearchConfigured: Boolean(TAVILY_API_KEY) }, origin);
   if (req.method !== "POST" || !["/api/tutor", "/api/materials", "/api/lesson", "/api/study-plan"].includes(url.pathname))
     return send(res, 404, { error: "Rota não encontrada." }, origin);
   if (!origin) return send(res, 403, { error: "Origem não autorizada." }, "");
@@ -87,7 +118,7 @@ async function handle(req, res) {
     const course = validCourse(body.course);
     const topic = clean(body.topic || body.message, 1200).trim();
     if (!topic) return send(res, 400, { error: "Informe uma pergunta ou assunto." }, origin);
-    const sources = contextText(body.context);
+    const sources = contextText(body.context);\n    let web = { results: [], configured: false };\n    if (TAVILY_API_KEY) { try { web = await searchWeb(topic, course); } catch (searchError) { web = { results: [], configured: true, error: clean(searchError.message, 300) }; } }\n    const combinedSources = [sources, webContext(web.results)].filter(Boolean).join("\\n\\n");
     let content;
     if (url.pathname === "/api/tutor") {
       const history = Array.isArray(body.history) ? body.history.slice(-8).map(m => ({
@@ -98,7 +129,7 @@ async function handle(req, res) {
         ...history,
         { role: "user", content: topic }
       ]);
-      return send(res, 200, { answer: content, course, mode: "ai" }, origin);
+      return send(res, 200, { answer: content, course, mode: "ai", sources: web.results.map(({title,url}) => ({title,url})), webSearchUsed: web.results.length > 0, webSearchConfigured: web.configured, webSearchError: web.error || null }, origin);
     }
     if (!Array.isArray(body.context) || !body.context.length || sources.includes("Nenhuma fonte foi fornecida"))
       return send(res, 422, { error: "Cadastre e selecione material de referência antes de gerar conteúdo." }, origin);
