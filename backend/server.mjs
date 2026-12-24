@@ -148,7 +148,7 @@ async function handle(req, res) {
       ], true);
       const parsed = JSON.parse(content);
       if (!Array.isArray(parsed.items)) throw new Error("Formato de materiais inválido.");
-      return send(res, 200, { ...parsed, course, draft: true, requiresReview: true }, origin);
+      return send(res, 200, { ...parsed, course, draft: true, requiresReview: true, sources: web.results.map(({title,url}) => ({title,url})) }, origin);
     }
     if (url.pathname === "/api/lesson") {
       content = await askModel([
